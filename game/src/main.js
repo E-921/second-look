@@ -8,6 +8,7 @@ import { newGame, startScene, tick, sceneOf } from './state.js';
 import { attachInput } from './input.js';
 import { applyShot } from './shots.js';
 import { soundTick } from './audio.js';
+import { postcardFinish } from './paint.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -39,6 +40,9 @@ function paintPanels() {
   }
   scene.paint(panelCanvases[0].getContext('2d'), left, g.t);
   scene.paint(panelCanvases[1].getContext('2d'), right, g.t);
+  for (const panel of panelCanvases) {
+    postcardFinish(panel.getContext('2d'), PANEL_W, PANEL_H, 900 + g.scene * 37);
+  }
 }
 
 let scale = 1, offsetX = 0, offsetY = 0;

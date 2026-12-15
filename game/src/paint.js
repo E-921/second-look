@@ -215,3 +215,62 @@ export function personFigure(c, x, y, s, coat, hat) {
   box(c, x - 14 * s, y - 62 * s, 28 * s, 5 * s, hat);
   box(c, x - 9 * s, y - 76 * s, 18 * s, 15 * s, hat);
 }
+
+export function postcardFinish(c, w, h, seed) {
+  // Paper grain, a soft vignette and a printed inner edge, identical on
+  // both postcards so the finish never gives a difference away.
+  const rnd = seeded(seed);
+  for (let i = 0; i < 850; i++) {
+    c.fillStyle = rnd() < 0.5 ? 'rgba(255,246,220,0.05)' : 'rgba(20,14,8,0.05)';
+    c.fillRect(rnd() * w, rnd() * h, 1.6, 1.6);
+  }
+  const vg = c.createRadialGradient(w / 2, h / 2, h * 0.42, w / 2, h / 2, h * 0.95);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(12,8,5,0.28)');
+  c.fillStyle = vg; c.fillRect(0, 0, w, h);
+  c.strokeStyle = 'rgba(255,244,214,0.35)'; c.lineWidth = 3;
+  c.strokeRect(7, 7, w - 14, h - 14);
+}
+
+export function stringLights(c, x1, y1, x2, y2, sag, bulbs, t) {
+  c.strokeStyle = 'rgba(30,22,16,0.75)'; c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(x1, y1);
+  c.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + sag, x2, y2);
+  c.stroke();
+  const cols = ['#ffd98a', '#e87a5a', '#7fc97f', '#8ab4e8', '#f2d06b'];
+  for (let i = 0; i < bulbs; i++) {
+    const u = (i + 0.5) / bulbs;
+    const x = (1 - u) * (1 - u) * x1 + 2 * (1 - u) * u * (x1 + x2) / 2 + u * u * x2;
+    const y = (1 - u) * (1 - u) * y1 + 2 * (1 - u) * u * (Math.max(y1, y2) + sag) + u * u * y2;
+    const glow = 0.55 + Math.sin(t * 3 + i * 1.7) * 0.2;
+    disc(c, x, y + 7, 9, `rgba(255,214,140,${glow * 0.35})`);
+    disc(c, x, y + 7, 4.2, cols[i % cols.length]);
+  }
+}
+
+export function ropeCoil(c, x, y, s, col) {
+  for (let i = 3; i >= 1; i--) ring(c, x, y, i * 7 * s, col, 3.4 * s);
+}
+
+export function shelfJars(c, x, y, n, seed) {
+  const rnd = seeded(seed);
+  const cols = ['#d94f30', '#e8a33d', '#7a9a4a', '#b45a8a', '#4a7a9a', '#f2d06b'];
+  for (let i = 0; i < n; i++) {
+    const jx = x + i * 24, jh = 20 + rnd() * 12;
+    box(c, jx, y - jh, 17, jh, cols[i % cols.length]);
+    box(c, jx + 2, y - jh - 5, 13, 5, '#5a4030');
+    box(c, jx + 3, y - jh + 5, 4, jh - 10, 'rgba(255,255,255,0.35)');
+  }
+}
+
+export function rainStreaks(c, w, h, t, seed, n = 90) {
+  const rnd = seeded(seed);
+  c.strokeStyle = 'rgba(226,238,248,0.4)'; c.lineWidth = 1.8; c.lineCap = 'round';
+  c.beginPath();
+  for (let i = 0; i < n; i++) {
+    const x = (rnd() * w + t * 130) % w, y = (rnd() * h + t * 330) % h;
+    c.moveTo(x, y); c.lineTo(x - 7, y + 17);
+  }
+  c.stroke();
+}

@@ -3,7 +3,7 @@
 import {
   skyWash, disc, ring, box, poly, line, starField, windowGrid,
   lampPost, signBoard, crate, barrel, waterShimmer, catSilhouette,
-  personFigure, seeded, cloud, bird,
+  personFigure, seeded, cloud, bird, stringLights, rainStreaks, ropeCoil,
 } from './paint.js';
 
 export function paintPlatform(c, v, t) {
@@ -76,6 +76,23 @@ export function paintPlatform(c, v, t) {
   personFigure(c, 262, 512, 1, '#33415e', '#c0392b');
   if (v.has('extra-traveller')) personFigure(c, 516, 516, 0.95, '#5a4a7a', '#e8a33d');
   barrel(c, 36, 470, 30, 42, '#5a4636');
+  signBoard(c, 92, 248, 118, v.has('poster-word') ? 'SEASIDE' : 'MOUNTAIN', '#7a3040', '#f4ead2');
+  // overhead wires, a second bench with luggage, puddle reflections
+  for (const wy of [92, 112]) {
+    c.strokeStyle = 'rgba(200,205,230,0.4)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(0, wy); c.quadraticCurveTo(300, wy + 34, 600, wy); c.stroke();
+  }
+  box(c, 288, 470, 96, 10, '#6b4a2c');
+  box(c, 288, 448, 96, 8, '#6b4a2c');
+  line(c, 298, 480, 298, 502, '#4a3423', 6);
+  line(c, 372, 480, 372, 502, '#4a3423', 6);
+  box(c, 306, 420, 40, 28, '#3f5a7a');
+  box(c, 316, 398, 30, 22, '#b45a3c');
+  for (const [px, pw] of [[120, 90], [330, 70], [480, 96]]) {
+    c.fillStyle = 'rgba(160,180,230,0.20)';
+    c.beginPath(); c.ellipse(px, 518, pw / 2, 7, 0, 0, Math.PI * 2); c.fill();
+  }
+  stringLights(c, 330, 206, 600, 206, 24, 9, t);
 }
 
 export function paintLighthouse(c, v, t) {
@@ -153,4 +170,21 @@ export function paintLighthouse(c, v, t) {
   barrel(c, 376, 506, 30, 42, '#5f4c36');
   if (v.has('extra-barrel')) barrel(c, 338, 514, 26, 36, '#6b5840');
   personFigure(c, 404, 544, 0.92, '#b45a3c', '#efe3c8');
+  if (!v.has('buoy-gone')) {
+    poly(c, [[56, 446], [84, 446], [78, 420], [62, 420]], '#b8452f');
+    box(c, 60, 430, 20, 7, '#efe3c8');
+    disc(c, 70, 414, 5, '#ffd98a');
+  }
+  rainStreaks(c, 600, 560, t, 61, 110);
+  ropeCoil(c, 424, 548, 0.8, '#6b5840');
+  // foam worrying at the rocks and a garden fence by the cottage
+  c.strokeStyle = 'rgba(240,246,250,0.75)'; c.lineWidth = 3; c.lineCap = 'round';
+  for (const [fx, fy, fw] of [[210, 528, 70], [330, 546, 84], [120, 540, 56]]) {
+    c.beginPath();
+    c.moveTo(fx, fy);
+    c.quadraticCurveTo(fx + fw / 2, fy - 10 + Math.sin(t * 2.4 + fx) * 3, fx + fw, fy);
+    c.stroke();
+  }
+  for (let i = 0; i < 6; i++) box(c, 96 + i * 19, 516, 5, 26, '#5a4636');
+  line(c, 92, 526, 196, 526, '#5a4636', 4);
 }

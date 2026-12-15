@@ -10,7 +10,7 @@ const d = (id, x, y, r, label) => ({ id, x, y, r, label });
 
 export const SCENES = [
   {
-    id: 'harbour', name: 'Harbour at Dusk', paint: paintHarbour, seconds: 150,
+    id: 'harbour', name: 'Harbour at Dusk', paint: paintHarbour, seconds: 165, grade: 'Gentle',
     blurb: 'The ferry has gone. The cat has not.',
     diffs: [
       d('extra-gull', 196, 168, 40, 'one gull too many'),
@@ -21,10 +21,11 @@ export const SCENES = [
       d('cat-gone', 458, 435, 42, 'the quay cat slipped away'),
       d('flag-colour', 218, 233, 36, 'the rooftop flag changed colour'),
       d('extra-fisher', 252, 512, 44, 'a second fisher appeared'),
+      d('barrel-gone', 197, 523, 40, 'a quay barrel rolled away'),
     ],
   },
   {
-    id: 'market', name: 'Market Morning', paint: paintMarket, seconds: 150,
+    id: 'market', name: 'Market Morning', paint: paintMarket, seconds: 165, grade: 'Warm',
     blurb: 'Cheese, corn, and somebody is lying about the time.',
     diffs: [
       d('extra-bird', 330, 118, 38, 'one bird too many'),
@@ -35,10 +36,11 @@ export const SCENES = [
       d('market-sign', 300, 481, 54, 'the market sign lost a word'),
       d('cat-gone', 64, 478, 40, 'the crate cat slipped away'),
       d('extra-shopper', 318, 518, 44, 'a third shopper appeared'),
+      d('price-sign', 540, 471, 44, 'the flower price changed'),
     ],
   },
   {
-    id: 'observatory', name: 'Observatory Hill', paint: paintObservatory, seconds: 165,
+    id: 'observatory', name: 'Observatory Hill', paint: paintObservatory, seconds: 180, grade: 'Keen',
     blurb: 'Nine differences, and the owl saw all of them.',
     diffs: [
       d('moon-bite', 505, 85, 50, 'something took a bite of the moon'),
@@ -49,10 +51,11 @@ export const SCENES = [
       d('lantern-gone', 466, 468, 42, 'a path lantern is missing'),
       d('hill-sign', 248, 499, 56, 'the hill sign lost its number'),
       d('owl-gone', 96, 424, 40, 'the owl left the pine'),
+      d('second-comet', 368, 150, 44, 'a second comet crossed'),
     ],
   },
   {
-    id: 'greenhouse', name: 'The Greenhouse', paint: paintGreenhouse, seconds: 165,
+    id: 'greenhouse', name: 'The Greenhouse', paint: paintGreenhouse, seconds: 180, grade: 'Thorny',
     blurb: 'Everything here is growing, including the differences.',
     diffs: [
       d('hanger-colour', 300, 242, 52, 'the middle hanging plant bloomed pink'),
@@ -63,11 +66,12 @@ export const SCENES = [
       d('extra-butterfly', 461, 356, 42, 'a second butterfly moved in'),
       d('cat-gone', 96, 514, 42, 'the greenhouse cat slipped away'),
       d('crate-gone', 159, 519, 42, 'a crate is missing'),
+      d('extra-hanger', 225, 322, 46, 'a pink plant hung itself up'),
     ],
   },
   {
-    id: 'platform', name: 'The Night Platform', paint: paintPlatform, seconds: 180,
-    blurb: 'Last train, nine lies, one cat who lives here.',
+    id: 'platform', name: 'The Night Platform', paint: paintPlatform, seconds: 195, grade: 'Midnight',
+    blurb: 'Last train, ten lies, one cat who lives here.',
     diffs: [
       d('moon-bite', 78, 68, 44, 'something took a bite of the moon'),
       d('dark-window', 483, 247, 42, 'a station window went dark'),
@@ -78,11 +82,12 @@ export const SCENES = [
       d('cat-gone', 479, 410, 42, 'the station cat slipped away'),
       d('suitcase', 154, 432, 44, 'a suitcase appeared on the bench'),
       d('extra-traveller', 516, 484, 46, 'a second traveller appeared'),
+      d('poster-word', 151, 261, 52, 'the poster changed its mind'),
     ],
   },
   {
-    id: 'lighthouse', name: 'The Last Postcard', paint: paintLighthouse, seconds: 195,
-    blurb: 'Weather coming in. Ten differences before it lands.',
+    id: 'lighthouse', name: 'The Last Postcard', paint: paintLighthouse, seconds: 210, grade: 'Last light',
+    blurb: 'Weather coming in. Eleven differences before it lands.',
     diffs: [
       d('extra-gull', 452, 196, 38, 'one gull too many'),
       d('stripe-count', 305, 317, 48, 'a lighthouse stripe is missing'),
@@ -94,6 +99,7 @@ export const SCENES = [
       d('rock-sign', 522, 541, 62, 'the warning sign lost its ending'),
       d('crate-gone', 48, 528, 42, 'a crate is missing'),
       d('extra-barrel', 351, 532, 42, 'a second barrel appeared'),
+      d('buoy-gone', 70, 430, 42, 'the harbour buoy drifted off'),
     ],
   },
 ];

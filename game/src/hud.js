@@ -52,7 +52,7 @@ export function drawFrame(c, g, panelCanvases) {
   c.fillRect(0, 0, W, H);
   // header
   text(c, 'SECOND LOOK', 24, 34, 34, INK);
-  text(c, `${g.scene + 1} of ${SCENES.length} · ${sceneOf(g).name}`, 24, 72, 21, DIM);
+  text(c, `${g.scene + 1} of ${SCENES.length} · ${sceneOf(g).name} · ${sceneOf(g).grade}`, 24, 72, 21, DIM);
   const left = remaining(g);
   roundRect(c, 452, 14, 376, 76, 14, CARD, GOLD);
   text(c, left === 1 ? '1 STILL HIDING' : `${left} STILL HIDING`, 640, 44, 36, GOLD, 'center');
@@ -65,7 +65,8 @@ export function drawFrame(c, g, panelCanvases) {
   }
   text(c, `SCORE ${g.score}`, 1256, 34, 27, INK, 'right');
   const urgent = g.timeLeft <= 20 && g.mode === 'hunt';
-  text(c, clockText(g.timeLeft), 1256, 72, 27, urgent ? RED : DIM, 'right');
+  text(c, clockText(g.timeLeft), 1256, 63, 27, urgent ? RED : DIM, 'right');
+  text(c, `${TOTAL_DIFFS} differences in six postcards`, 1256, 88, 14, DIM, 'right', false);
   // time bar across the top of the panels
   const frac = Math.max(0, g.timeLeft / sceneOf(g).seconds);
   roundRect(c, 24, 98, 1232, 8, 4, 'rgba(244,234,210,0.14)');

@@ -3,7 +3,7 @@
 import {
   skyWash, disc, ring, box, poly, line, starField, windowGrid,
   lampPost, signBoard, crate, barrel, grassTufts, catSilhouette,
-  personFigure, seeded, tree,
+  personFigure, seeded, tree, stringLights,
 } from './paint.js';
 
 export function paintObservatory(c, v, t) {
@@ -79,11 +79,29 @@ export function paintObservatory(c, v, t) {
   if (!v.has('cat-gone')) catSilhouette(c, 512, 530, 0.9, '#12162e');
   crate(c, 520, 486, 36, '#39406e');
   barrel(c, 292, 500, 28, 40, '#2c3460');
+  if (v.has('second-comet')) {
+    line(c, 392, 158, 338, 140, 'rgba(255,255,255,0.85)', 2.6);
+    disc(c, 392, 158, 3.4, '#ffffff');
+  }
+  // fence posts up the path, pines on both shoulders, dome slit
+  for (let i = 0; i < 5; i++) {
+    box(c, 322 - i * 4, 548 - i * 22, 5, 20, '#202a52');
+    box(c, 432 + i * 3, 548 - i * 22, 5, 20, '#202a52');
+  }
+  tree(c, 36, 552, 1.3, '#161e42');
+  tree(c, 566, 556, 1.2, '#1a2145');
+  poly(c, [[404, 332], [418, 332], [414, 392], [408, 392]], 'rgba(30,36,66,0.55)');
+  stringLights(c, 352, 404, 470, 404, 20, 7, t);
 }
 
 export function paintGreenhouse(c, v, t) {
   skyWash(c, 600, 560, [[0, '#bfe0d8'], [0.6, '#e6f0d2'], [1, '#d8e6bc']]);
   disc(c, 528, 70, 30, '#fff3b0');
+  ring(c, 528, 70, 42, 'rgba(255,240,170,0.55)', 6);
+  for (const [tx, ts] of [[26, 1.2], [574, 1.3], [84, 0.9], [516, 0.85]]) {
+    tree(c, tx, 486, ts, '#5a8a68');
+  }
+  stringLights(c, 84, 286, 516, 286, 34, 13, t);
   // glasshouse frame
   c.fillStyle = 'rgba(210,238,232,0.55)';
   poly(c, [[60, 470], [60, 250], [300, 130], [540, 250], [540, 470]], 'rgba(210,238,232,0.5)');
@@ -169,6 +187,17 @@ export function paintGreenhouse(c, v, t) {
   if (v.has('extra-butterfly')) {
     disc(c, 452, 356, 9, '#8ab4e8'); disc(c, 470, 356, 9, '#8ab4e8');
     line(c, 461, 346, 461, 366, '#30405a', 3.4);
+  }
+  if (v.has('extra-hanger')) hanger(225, 322, '#d94f6a');
+  // sun shafts through the glass, floor tiles, label stakes in the pots
+  c.fillStyle = 'rgba(255,243,176,0.20)';
+  poly(c, [[300, 130], [420, 210], [300, 470], [180, 470]], 'rgba(255,243,176,0.16)');
+  poly(c, [[430, 196], [520, 252], [470, 470], [390, 470]], 'rgba(255,243,176,0.13)');
+  c.strokeStyle = 'rgba(90,110,70,0.45)'; c.lineWidth = 2;
+  for (let x = 40; x < 600; x += 56) { c.beginPath(); c.moveTo(x, 470); c.lineTo(x - 22, 560); c.stroke(); }
+  for (const lx of [70, 150, 410, 500]) {
+    line(c, lx, 452, lx, 424, '#7a5a3c', 3);
+    box(c, lx - 11, 408, 22, 16, '#f4ead2');
   }
   if (!v.has('cat-gone')) catSilhouette(c, 96, 522, 0.9, '#3a4a3e');
   personFigure(c, 540, 542, 0.95, '#7a8a4a', '#f2d06b');

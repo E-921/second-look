@@ -4,7 +4,8 @@
 import {
   skyWash, disc, ring, box, poly, line, cloud, bird, windowGrid,
   house, lampPost, signBoard, crate, barrel, boat, waterShimmer,
-  cobbles, bunting, catSilhouette, personFigure, seeded,
+  cobbles, bunting, catSilhouette, personFigure, seeded, stringLights,
+  ropeCoil, shelfJars,
 } from './paint.js';
 
 export function paintHarbour(c, v, t) {
@@ -78,6 +79,23 @@ export function paintHarbour(c, v, t) {
   poly(c, [[206, 226], [234, 233], [206, 241]], v.has('flag-colour') ? '#3f7a6b' : '#c0392b');
   personFigure(c, 352, 540, 0.95, '#33415e', '#b8452f');
   if (v.has('extra-fisher')) personFigure(c, 252, 546, 0.9, '#6b4030', '#33415e');
+  // festival lights strung from the flagpole to the lighthouse, rope
+  // coils and mooring posts along the quay, sun path on the water
+  stringLights(c, 206, 228, 516, 216, 46, 13, t);
+  ropeCoil(c, 96, 540, 1, '#8a7350');
+  ropeCoil(c, 520, 546, 0.8, '#77603f');
+  for (const px of [24, 238, 402, 578]) {
+    box(c, px, 506, 9, 40, '#33261a');
+    disc(c, px + 4, 504, 7, '#4a3626');
+  }
+  c.strokeStyle = 'rgba(255,201,140,0.55)'; c.lineWidth = 3; c.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const y = 368 + i * 15, wdt = 18 + i * 7;
+    c.beginPath();
+    c.moveTo(452 - wdt / 2 + Math.sin(t * 2 + i) * 4, y);
+    c.lineTo(452 + wdt / 2 + Math.sin(t * 2 + i) * 4, y);
+    c.stroke();
+  }
 }
 
 export function paintMarket(c, v, t) {
@@ -146,6 +164,16 @@ export function paintMarket(c, v, t) {
     }
   });
   signBoard(c, 252, 468, 96, v.has('market-sign') ? 'MARKET' : 'MARKET DAY', '#5a4030', '#f4ead2');
+  signBoard(c, 496, 458, 88, v.has('price-sign') ? '3 FOR 1' : '2 FOR 1', '#f4ead2', '#8c3524');
+  shelfJars(c, 34, 352, 5, 71);
+  shelfJars(c, 440, 352, 5, 83);
+  box(c, 28, 352, 132, 6, '#7a5636');
+  box(c, 434, 352, 132, 6, '#7a5636');
+  stringLights(c, 18, 306, 582, 306, 30, 17, t);
+  for (const [sx, sy] of [[176, 516], [384, 522], [470, 512]]) {
+    poly(c, [[sx - 17, sy + 26], [sx + 17, sy + 26], [sx + 11, sy], [sx - 11, sy]], '#a8895c');
+    line(c, sx - 11, sy + 6, sx + 11, sy + 6, '#7a623e', 3);
+  }
   crate(c, 44, 498, 40, '#9a6f42');
   crate(c, 500, 502, 38, '#8a6238');
   if (!v.has('cat-gone')) catSilhouette(c, 64, 484, 0.85, '#4a3a30');
