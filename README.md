@@ -16,7 +16,7 @@ mouse.
 
 The postcards: a harbour at dusk, a market in the morning, an
 observatory hill, a greenhouse, a night platform, and a lighthouse in
-weather. Fifty-one differences in all, and a cat in every scene who
+weather. Fifty-seven differences in all, nine to eleven a postcard as the hunt hardens,, and a cat in every scene who
 keeps slipping away.
 
 Play it: `node serve.ts`, then open http://localhost:8080. No build
