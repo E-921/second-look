@@ -1,10 +1,14 @@
-// The six postcards, in hunt order. Each difference names the element
-// that changes on the right-hand picture, where it sits, and how close
-// a click must land. Later postcards hide more, and hide it smaller.
+// The twelve postcards, in hunt order. Each difference names the
+// element that changes on the right-hand picture, where it sits, and
+// how close a click must land. Later postcards hide more, and hide
+// it smaller; the grades say so on the cover of each.
 
 import { paintHarbour, paintMarket } from './scenes-harbour-market.js';
+import { paintBakery, paintGarden } from './scenes-bakery-garden.js';
 import { paintObservatory, paintGreenhouse } from './scenes-observatory-greenhouse.js';
+import { paintLibrary, paintFairground } from './scenes-library-fairground.js';
 import { paintPlatform, paintLighthouse } from './scenes-platform-lighthouse.js';
+import { paintSnow, paintAquarium } from './scenes-snow-aquarium.js';
 
 const d = (id, x, y, r, label) => ({ id, x, y, r, label });
 
@@ -40,6 +44,36 @@ export const SCENES = [
     ],
   },
   {
+    id: 'bakery', name: 'Before Opening', paint: paintBakery, seconds: 165, grade: 'Cosy',
+    blurb: 'Warm bread, one cold oven glove, nine quiet lies.',
+    diffs: [
+      d('sign-word', 300, 71, 54, 'the bakery sign lost its bread'),
+      d('curtain-colour', 96, 160, 50, 'the window curtains changed colour'),
+      d('lamp-gone', 470, 132, 42, 'a hanging lamp is missing'),
+      d('loaf-gone', 220, 270, 42, 'a loaf left the middle shelf'),
+      d('extra-jar', 548, 178, 38, 'an extra jam jar appeared'),
+      d('cake-colour', 420, 362, 46, 'the celebration cake changed colour'),
+      d('price-sign', 300, 452, 48, 'the rolls cost more in the copy'),
+      d('cat-gone', 88, 494, 42, 'the flour-sack cat slipped away'),
+      d('extra-customer', 542, 516, 44, 'a customer arrived before opening'),
+    ],
+  },
+  {
+    id: 'garden', name: 'The Garden Party', paint: paintGarden, seconds: 175, grade: 'Sunny',
+    blurb: 'Tea at noon. Somebody brought extra weather.',
+    diffs: [
+      d('extra-bird', 190, 96, 38, 'one bird too many'),
+      d('extra-balloon', 486, 140, 44, 'a third balloon joined the bunch'),
+      d('parasol-colour', 148, 212, 56, 'the parasol changed its stripes'),
+      d('sign-word', 300, 296, 54, 'the party sign lost its party'),
+      d('sunflower', 538, 362, 44, 'a sunflower grew overnight'),
+      d('teapot-colour', 344, 410, 44, 'the teapot changed colour'),
+      d('extra-guest', 92, 506, 44, 'a guest arrived uninvited'),
+      d('cat-gone', 424, 512, 42, 'the garden cat slipped away'),
+      d('lamp-gone', 556, 432, 44, 'the garden lamp is missing'),
+    ],
+  },
+  {
     id: 'observatory', name: 'Observatory Hill', paint: paintObservatory, seconds: 180, grade: 'Keen',
     blurb: 'Nine differences, and the owl saw all of them.',
     diffs: [
@@ -70,6 +104,38 @@ export const SCENES = [
     ],
   },
   {
+    id: 'library', name: 'After Hours', paint: paintLibrary, seconds: 190, grade: 'Hushed',
+    blurb: 'Ten differences. Whisper when you find them.',
+    diffs: [
+      d('sign-word', 300, 64, 54, 'the sign stopped asking nicely'),
+      d('portrait-hat', 72, 140, 42, 'the founder is wearing a hat now'),
+      d('book-gone', 184, 134, 42, 'a red book left the top shelf'),
+      d('clock-hands', 532, 104, 42, 'the library clock jumped ahead'),
+      d('globe-colour', 98, 354, 48, 'the globe\'s oceans changed colour'),
+      d('ladder-gone', 540, 307, 54, 'the rolling ladder rolled away'),
+      d('extra-reader', 149, 462, 46, 'a reader settled into the armchair'),
+      d('lamp-colour', 366, 411, 46, 'a reading lamp changed its shade'),
+      d('cat-gone', 452, 520, 42, 'the library cat slipped away'),
+      d('plant-gone', 559, 474, 46, 'the corner plant is missing'),
+    ],
+  },
+  {
+    id: 'fairground', name: 'Fairground Dusk', paint: paintFairground, seconds: 195, grade: 'Dizzy',
+    blurb: 'The wheel turns slowly. The lies do not.',
+    diffs: [
+      d('cabin-colour', 150, 112, 44, 'the top cabin changed colour'),
+      d('moon-bite', 528, 76, 44, 'something took a bite of the moon'),
+      d('balloon-gone', 58, 310, 46, 'the balloons floated off'),
+      d('tent-flag', 449, 205, 40, 'the carousel flag changed colour'),
+      d('horse-colour', 338, 356, 48, 'a carousel horse turned purple'),
+      d('prize-bear', 556, 344, 46, 'the prize bear changed colour'),
+      d('cat-gone', 352, 404, 40, 'the booth-roof cat slipped away'),
+      d('lamp-gone', 208, 432, 44, 'a fairground lamp is missing'),
+      d('sign-word', 302, 469, 54, 'the booth sign shrank the wheel'),
+      d('extra-guest', 94, 516, 44, 'another fairgoer appeared'),
+    ],
+  },
+  {
     id: 'platform', name: 'The Night Platform', paint: paintPlatform, seconds: 195, grade: 'Midnight',
     blurb: 'Last train, ten lies, one cat who lives here.',
     diffs: [
@@ -83,6 +149,38 @@ export const SCENES = [
       d('suitcase', 154, 432, 44, 'a suitcase appeared on the bench'),
       d('extra-traveller', 516, 484, 46, 'a second traveller appeared'),
       d('poster-word', 151, 261, 52, 'the poster changed its mind'),
+    ],
+  },
+  {
+    id: 'snow', name: 'Snow Village', paint: paintSnow, seconds: 195, grade: 'Frosty',
+    blurb: 'Fresh snow, old footprints, ten things out of place.',
+    diffs: [
+      d('moon-bite', 84, 74, 44, 'something took a bite of the moon'),
+      d('chimney-smoke', 340, 152, 48, 'the middle chimney is smoking'),
+      d('window-dark', 93, 332, 38, 'a cottage window went dark'),
+      d('extra-pine', 44, 390, 48, 'a pine grew by the fence'),
+      d('wreath-colour', 469, 398, 42, 'the door wreath turned gold'),
+      d('cat-gone', 167, 428, 42, 'the porch cat slipped away'),
+      d('sled-colour', 222, 504, 46, 'the sled changed colour'),
+      d('sign-word', 357, 525, 56, 'the village sign lost its village'),
+      d('snowman-scarf', 512, 434, 44, 'the snowman changed his scarf'),
+      d('lamp-gone', 566, 424, 42, 'a village lamp is missing'),
+    ],
+  },
+  {
+    id: 'aquarium', name: 'The Deep End', paint: paintAquarium, seconds: 200, grade: 'Deep',
+    blurb: 'Hold your breath. The cat brought a helmet.',
+    diffs: [
+      d('extra-fish', 150, 196, 46, 'a big orange fish swam in'),
+      d('jellyfish-colour', 452, 148, 50, 'the jellyfish changed colour'),
+      d('extra-bubbles', 402, 238, 48, 'a column of bubbles rose'),
+      d('turtle-gone', 128, 336, 54, 'the turtle swam away'),
+      d('sign-word', 300, 359, 54, 'the sunken sign lost its end'),
+      d('seahorse', 548, 322, 44, 'a seahorse drifted in'),
+      d('coral-colour', 66, 478, 46, 'the coral turned purple'),
+      d('starfish-colour', 186, 528, 42, 'the starfish changed colour'),
+      d('chest-open', 302, 486, 52, 'the treasure chest is open'),
+      d('cat-gone', 494, 492, 46, 'the diving cat slipped away'),
     ],
   },
   {

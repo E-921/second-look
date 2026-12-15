@@ -3,7 +3,7 @@
 // for a keyboard-only hunt.
 
 import { PANELS, PANEL_W, PANEL_H, buttons } from './hud.js';
-import { markAt, useHint, startScene } from './state.js';
+import { markAt, useHint, startScene, cyclePlayMode, setPlayMode } from './state.js';
 import { SCENES } from './scenes.js';
 import { soundFound, soundMiss, soundHint, soundCleared } from './audio.js';
 
@@ -16,13 +16,20 @@ export function attachInput(canvas, g, toLogical) {
       if (useHint(g)) soundHint(g.muted);
     } else if (action === 'lens') {
       g.magnifier = !g.magnifier;
+    } else if (action === 'mode') {
+      cyclePlayMode(g);
     } else if (action === 'next') {
       startScene(g, Math.min(SCENES.length - 1, g.scene + 1));
     } else if (action === 'retry') {
       startScene(g, g.scene);
     } else if (action === 'again') {
-      g.score = 0; g.results = []; g.unlocked = SCENES.length;
-      startScene(g, 0);
+      if (g.mode === 'dailyDone') {
+        setPlayMode(g, 'campaign');
+      } else {
+        g.score = 0; g.results = []; g.unlocked = SCENES.length;
+        g.playMode = 'campaign';
+        startScene(g, 0);
+      }
     } else if (action.startsWith('scene-')) {
       const i = Number(action.slice(6));
       if (i < g.unlocked) startScene(g, i);
@@ -68,9 +75,10 @@ export function attachInput(canvas, g, toLogical) {
       e.preventDefault();
     } else if (key === 'h') act('hint');
     else if (key === 'm') act('lens');
+    else if (key === 'd') act('mode');
     else if (key === 'n' && g.mode === 'cleared') act('next');
     else if (key === 'r' && g.mode === 'timedout') act('retry');
-    else if (key >= '1' && key <= '6') act(`scene-${Number(key) - 1}`);
+    else if ('1234567890-='.includes(key)) act(`scene-${'1234567890-='.indexOf(key)}`);
     else if (key.startsWith('arrow')) {
       g.mouse = null;
       const step = e.shiftKey ? 42 : 16;

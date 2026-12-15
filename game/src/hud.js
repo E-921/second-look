@@ -2,7 +2,7 @@
 // glance when shrunk, so the counter, the rings and the clock are big.
 
 import { SCENES, TOTAL_DIFFS } from './scenes.js';
-import { sceneOf, remaining, hintDiff } from './state.js';
+import { sceneOf, remaining, hintDiff, sceneSeconds } from './state.js';
 
 export const W = 1280, H = 800;
 export const PANEL_W = 600, PANEL_H = 560;
@@ -14,17 +14,25 @@ export const PANELS = [
 const INK = '#f4ead2', DIM = '#c9b896', BG = '#1c1611', CARD = '#2a211a';
 const GOLD = '#e8a33d', GREEN = '#7fc97f', RED = '#e06a4f';
 
+export function modeLabel(g) {
+  if (g.playMode === 'daily') return 'DAILY POSTCARD';
+  if (g.playMode === 'mastery') return 'MASTERY · NO HINTS · ×1.5';
+  return '12-POSTCARD CAMPAIGN';
+}
+
 export function buttons(g) {
   const list = [
-    { id: 'hint', x: 948, y: 700, w: 150, h: 52, label: 'HINT  (H)' },
-    { id: 'lens', x: 1112, y: 700, w: 144, h: 52, label: g.magnifier ? 'LENS ON' : 'LENS  (M)' },
+    { id: 'hint', x: 836, y: 700, w: 128, h: 52, label: g.playMode === 'mastery' ? 'NO HINTS' : 'HINT  (H)' },
+    { id: 'lens', x: 972, y: 700, w: 122, h: 52, label: g.magnifier ? 'LENS ON' : 'LENS  (M)' },
+    { id: 'mode', x: 1102, y: 700, w: 154, h: 52, label: `MODE: ${g.playMode.toUpperCase()}` },
   ];
   SCENES.forEach((s, i) => {
-    list.push({ id: `scene-${i}`, x: 24 + i * 148, y: 700, w: 138, h: 52, label: `${i + 1}` });
+    list.push({ id: `scene-${i}`, x: 24 + i * 67, y: 700, w: 62, h: 52, label: `${i + 1}` });
   });
   if (g.mode === 'cleared') list.push({ id: 'next', x: 520, y: 560, w: 240, h: 58, label: 'NEXT POSTCARD' });
   if (g.mode === 'timedout') list.push({ id: 'retry', x: 520, y: 560, w: 240, h: 58, label: 'HUNT AGAIN' });
   if (g.mode === 'campaign') list.push({ id: 'again', x: 520, y: 620, w: 240, h: 58, label: 'PLAY AGAIN' });
+  if (g.mode === 'dailyDone') list.push({ id: 'again', x: 520, y: 560, w: 240, h: 58, label: 'CAMPAIGN' });
   return list;
 }
 
@@ -51,8 +59,9 @@ export function drawFrame(c, g, panelCanvases) {
   c.fillStyle = BG;
   c.fillRect(0, 0, W, H);
   // header
-  text(c, 'SECOND LOOK', 24, 34, 34, INK);
-  text(c, `${g.scene + 1} of ${SCENES.length} · ${sceneOf(g).name} · ${sceneOf(g).grade}`, 24, 72, 21, DIM);
+  text(c, 'SECOND LOOK', 24, 30, 32, INK);
+  text(c, `${g.scene + 1} of ${SCENES.length} · ${sceneOf(g).name} · ${sceneOf(g).grade}`, 24, 62, 20, DIM);
+  text(c, modeLabel(g), 24, 85, 14, GOLD);
   const left = remaining(g);
   roundRect(c, 452, 14, 376, 76, 14, CARD, GOLD);
   text(c, left === 1 ? '1 STILL HIDING' : `${left} STILL HIDING`, 640, 44, 36, GOLD, 'center');
@@ -66,9 +75,9 @@ export function drawFrame(c, g, panelCanvases) {
   text(c, `SCORE ${g.score}`, 1256, 34, 27, INK, 'right');
   const urgent = g.timeLeft <= 20 && g.mode === 'hunt';
   text(c, clockText(g.timeLeft), 1256, 63, 27, urgent ? RED : DIM, 'right');
-  text(c, `${TOTAL_DIFFS} differences in six postcards`, 1256, 88, 14, DIM, 'right', false);
+  text(c, `${TOTAL_DIFFS} differences in twelve postcards`, 1256, 88, 14, DIM, 'right', false);
   // time bar across the top of the panels
-  const frac = Math.max(0, g.timeLeft / sceneOf(g).seconds);
+  const frac = Math.max(0, g.timeLeft / sceneSeconds(g));
   roundRect(c, 24, 98, 1232, 8, 4, 'rgba(244,234,210,0.14)');
   roundRect(c, 24, 98, 1232 * frac, 8, 4, urgent ? RED : GOLD);
   // panels
@@ -208,23 +217,23 @@ function drawBottom(c, g) {
     roundRect(c, b.x, b.y, b.w, b.h, 10, active ? '#4a3826' : CARD, active ? GOLD : 'rgba(244,234,210,0.25)');
     if (sceneIndex >= 0) {
       const stars = g.results[sceneIndex]?.stars || 0;
-      text(c, locked ? `${sceneIndex + 1} · locked` : `${sceneIndex + 1} · ${SCENES[sceneIndex].name.split(' ').slice(-1)[0]}`,
-        b.x + b.w / 2, b.y + 19, 16, locked ? DIM : INK, 'center');
-      text(c, stars ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : `${SCENES[sceneIndex].diffs.length} differences`,
-        b.x + b.w / 2, b.y + 39, 14, stars ? GOLD : DIM, 'center');
+      text(c, `${sceneIndex + 1}`, b.x + b.w / 2, b.y + 18, 20, locked ? DIM : INK, 'center');
+      text(c, locked ? 'locked' : stars ? '★'.repeat(stars) + '☆'.repeat(3 - stars)
+        : `${SCENES[sceneIndex].diffs.length} diffs`,
+        b.x + b.w / 2, b.y + 40, 13, stars ? GOLD : DIM, 'center');
     } else {
-      text(c, b.label, b.x + b.w / 2, b.y + b.h / 2, 19, INK, 'center');
+      text(c, b.label, b.x + b.w / 2, b.y + b.h / 2, b.id === 'mode' ? 16 : 18, INK, 'center');
     }
   }
-  text(c, 'Click either picture to ring a difference · hold SPACE to blink-compare · H hint · M lens · arrows + Enter work too',
-    640, 776, 16, DIM, 'center', false);
+  text(c, 'Click either picture to ring a difference · hold SPACE to blink-compare · H hint · M lens · D cycles campaign / daily / mastery · arrows + Enter work too',
+    640, 776, 15, DIM, 'center', false);
 }
 
 function drawOverlay(c, g) {
   c.fillStyle = 'rgba(16,12,9,0.62)';
   c.fillRect(0, 100, W, 590);
   const tall = g.mode === 'campaign';
-  roundRect(c, 340, tall ? 130 : 210, 600, tall ? 560 : 430, 18, CARD, GOLD);
+  roundRect(c, tall ? 230 : 340, tall ? 130 : 210, tall ? 820 : 600, tall ? 560 : 430, 18, CARD, GOLD);
   if (g.mode === 'cleared') {
     const r = g.results[g.scene];
     text(c, 'POSTCARD CLEARED', 640, 262, 38, GOLD, 'center');
@@ -239,17 +248,27 @@ function drawOverlay(c, g) {
     text(c, `${remaining(g)} still hiding, ringed in red.`, 640, 322, 24, INK, 'center');
     text(c, 'Study them a second. They will move house, not town.', 640, 368, 20, DIM, 'center', false);
     text(c, `Score ${g.score} · best streak ×${Math.max(g.bestStreak, 1)}`, 640, 420, 21, INK, 'center');
+  } else if (g.mode === 'dailyDone') {
+    const r = g.results[g.scene];
+    text(c, 'DAILY POSTCARD DONE', 640, 262, 38, GOLD, 'center');
+    text(c, '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars), 640, 312, 40, GOLD, 'center');
+    text(c, `${r.name} · ${r.diffs} differences · ${clockText(r.secondsLeft)} to spare`,
+      640, 362, 22, INK, 'center');
+    text(c, `Time bonus +${r.bonus} · Score ${g.score} · a new postcard tomorrow`,
+      640, 402, 21, DIM, 'center');
   } else {
-    text(c, 'ALL SIX POSTCARDS', 640, 182, 38, GOLD, 'center');
+    text(c, 'ALL TWELVE POSTCARDS', 640, 182, 38, GOLD, 'center');
     text(c, `${TOTAL_DIFFS} differences found · score ${g.score}`, 640, 226, 23, INK, 'center');
     g.results.forEach((r, i) => {
       if (!r) return;
-      text(c, `${i + 1}. ${r.name}`, 400, 278 + i * 44, 21, INK);
-      text(c, '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars), 700, 278 + i * 44, 21, GOLD);
-      text(c, `${clockText(r.secondsLeft)} left`, 884, 278 + i * 44, 19, DIM, 'right');
+      const colX = i < 6 ? 272 : 662;
+      const rowY = 278 + (i % 6) * 44;
+      text(c, `${i + 1}. ${r.name}`, colX, rowY, 19, INK);
+      text(c, '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars), colX + 228, rowY, 19, GOLD);
+      text(c, `${clockText(r.secondsLeft)} left`, colX + 360, rowY, 17, DIM, 'right');
     });
     const stars = g.results.reduce((n, r) => n + (r?.stars || 0), 0);
-    text(c, stars >= 16 ? 'Eyes like a lighthouse keeper.' : stars >= 11 ? 'Sharp. The cat is impressed.' : 'Cleared, with the cat\'s help.',
+    text(c, stars >= 32 ? 'Eyes like a lighthouse keeper.' : stars >= 22 ? 'Sharp. The cat is impressed.' : 'Cleared, with the cat\'s help.',
       640, 566, 22, GOLD, 'center');
   }
   for (const b of buttons(g)) {

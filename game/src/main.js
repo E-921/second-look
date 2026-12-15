@@ -1,7 +1,8 @@
-// Second Look: six living postcards, each printed twice with a few
-// quiet lies in the copy. Ring every difference before the clock runs
-// out. Hold Space and the two pictures blink against each other, so
-// the lies flicker; a find refills the blink meter.
+// Second Look: twelve living postcards, each printed twice with a
+// few quiet lies in the copy. Ring every difference before the clock
+// runs out, through the campaign, the daily postcard or mastery.
+// Hold Space and the two pictures blink against each other, so the
+// lies flicker; a find refills the blink meter.
 
 import { W, H, PANEL_W, PANEL_H, drawFrame } from './hud.js';
 import { newGame, startScene, tick, sceneOf } from './state.js';

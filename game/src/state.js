@@ -1,11 +1,20 @@
 // Hunt state and rules: marking, streaks, hints, the blink meter,
-// scene unlocks and the campaign ledger.
+// scene unlocks and the campaign ledger. Three ways to play share the
+// same postcards: the twelve-postcard campaign, one daily postcard
+// picked by the date, and mastery (short clock, no hints, half again
+// the points, every postcard open for practice).
 
 import { SCENES } from './scenes.js';
 
+export function dailyIndex(date = new Date()) {
+  const days = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  return ((days % SCENES.length) + SCENES.length) % SCENES.length;
+}
+
 export function newGame() {
   return {
-    mode: 'hunt',            // hunt | cleared | timedout | campaign
+    mode: 'hunt',            // hunt | cleared | timedout | campaign | dailyDone
+    playMode: 'campaign',    // campaign | daily | mastery
     scene: 0,
     unlocked: 1,
     found: new Set(),
@@ -35,6 +44,36 @@ export function newGame() {
 export function sceneOf(g) { return SCENES[g.scene]; }
 export function remaining(g) { return sceneOf(g).diffs.length - g.found.size; }
 
+// The clock a postcard actually gets in the current way of playing.
+export function sceneSeconds(g, index = g.scene) {
+  const base = SCENES[index].seconds;
+  return g.playMode === 'mastery' ? Math.round(base * 0.6) : base;
+}
+
+// Switch way of playing. Daily jumps to today's postcard; mastery
+// restarts the current one on the short clock with all twelve open;
+// campaign goes back to the hunt in progress.
+export function setPlayMode(g, playMode) {
+  g.playMode = playMode;
+  if (playMode === 'daily') {
+    g.unlocked = Math.max(g.unlocked, dailyIndex() + 1);
+    startScene(g, dailyIndex());
+    say(g, `Daily postcard: ${sceneOf(g).name}. ${sceneOf(g).blurb}`, 5);
+  } else if (playMode === 'mastery') {
+    g.unlocked = SCENES.length;
+    startScene(g, g.scene);
+    say(g, 'Mastery: short clock, no hints, points ×1.5. All twelve open.', 5);
+  } else {
+    startScene(g, g.scene);
+    say(g, `Campaign: twelve postcards, ${sceneOf(g).name} first.`, 4);
+  }
+}
+
+export function cyclePlayMode(g) {
+  const order = ['campaign', 'daily', 'mastery'];
+  setPlayMode(g, order[(order.indexOf(g.playMode) + 1) % order.length]);
+}
+
 export function startScene(g, index) {
   g.scene = index;
   g.mode = 'hunt';
@@ -44,7 +83,7 @@ export function startScene(g, index) {
   g.hintsUsed = 0;
   g.hintStage = 0;
   g.hintTarget = null;
-  g.timeLeft = SCENES[index].seconds;
+  g.timeLeft = sceneSeconds(g, index);
   g.blinkMeter = 6;
   g.marks = [];
   g.misses = [];
@@ -69,7 +108,8 @@ export function markAt(g, x, y, side) {
     g.found.add(best.id);
     g.streak += 1;
     g.bestStreak = Math.max(g.bestStreak, g.streak);
-    const points = 100 + (g.streak - 1) * 25 + Math.round(g.timeLeft / 3);
+    const base = 100 + (g.streak - 1) * 25 + Math.round(g.timeLeft / 3);
+    const points = g.playMode === 'mastery' ? Math.round(base * 1.5) : base;
     g.score += points;
     g.blinkMeter = Math.min(8, g.blinkMeter + 1.2);
     g.marks.push({ x: best.x, y: best.y, side, at: g.t, label: best.label, points });
@@ -84,15 +124,20 @@ export function markAt(g, x, y, side) {
   }
   g.wrong += 1;
   g.streak = 0;
-  g.timeLeft = Math.max(0, g.timeLeft - 5);
+  const penalty = g.playMode === 'mastery' ? 10 : 5;
+  g.timeLeft = Math.max(0, g.timeLeft - penalty);
   g.misses.push({ x, y, side, at: g.t });
-  say(g, 'Nothing changed there. Five seconds gone.', 2.2);
+  say(g, `Nothing changed there. ${penalty === 10 ? 'Ten' : 'Five'} seconds gone.`, 2.2);
   return 'miss';
 }
 
 // First hint narrows to a quadrant, second rings the spot. Each costs.
 export function useHint(g) {
   if (g.mode !== 'hunt') return null;
+  if (g.playMode === 'mastery') {
+    say(g, 'Mastery allows no hints. Trust the second look.', 2.6);
+    return null;
+  }
   const left = sceneOf(g).diffs.filter((diff) => !g.found.has(diff.id));
   if (!left.length) return null;
   if (g.hintStage === 0 || !g.hintTarget) {
@@ -123,7 +168,8 @@ export function starsFor(g) {
 function clearScene(g) {
   const bonus = Math.round(g.timeLeft) * 2;
   g.score += bonus;
-  g.mode = g.scene === SCENES.length - 1 ? 'campaign' : 'cleared';
+  if (g.playMode === 'daily') g.mode = 'dailyDone';
+  else g.mode = g.scene === SCENES.length - 1 ? 'campaign' : 'cleared';
   g.unlocked = Math.max(g.unlocked, Math.min(SCENES.length, g.scene + 2));
   g.results[g.scene] = {
     name: sceneOf(g).name,
